@@ -1,0 +1,23 @@
+name: publier-telegram
+on:
+  schedule:
+    - cron: "30 9 * * *"   # 10h30 à Paris, chaque jour
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publier le prochain message
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 tg_publish.py
+      - name: Mémoriser l'état
+        run: |
+          git config user.name "devdusud-bot"
+          git config user.email "devdusud-bot@users.noreply.github.com"
+          git add telegram/state.json
+          git diff --cached --quiet || (git commit -m "état : message Telegram publié" && git push)
