@@ -13,8 +13,10 @@ def parse(path):
     s = open(path, encoding="utf-8").read()
     m = re.match(r"---\n(.*?)\n---\n(.*)$", s, re.S)
     fm, body = m.group(1), m.group(2)
-    title = re.search(r'^title: "(.*)"$', fm, re.M).group(1)
-    tags = [t for t in re.search(r"^tags: (.*)$", fm, re.M).group(1).split(", ") if t in VALID][:4] or ["discuss"]
+    title = re.search(r'^title: (.*)$', fm, re.M).group(1).strip().strip('"')
+    raw = re.search(r"^tags: (.*)$", fm, re.M)
+    tags = [t.strip() for t in re.split(r"[,\s]+", raw.group(1)) if t.strip() in VALID][:4] if raw else []
+    tags = tags or ["discuss"]
     return title, tags, body.lstrip("\n")
 
 def main():
